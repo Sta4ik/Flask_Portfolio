@@ -1,0 +1,62 @@
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Flask, render_template, url_for, request, redirect, session
+from flask_simple_captcha import CAPTCHA
+import credits as cr
+from models import User, Log, Porfolio, db
+from app import app
+
+@app.route('/reg', methods=['POST', 'GET'])
+def reg():
+    SIMPLE_CAPTCHA = CAPTCHA(config=cr.CONFIG_CAPTCHA)
+    generatedCaptcha = SIMPLE_CAPTCHA.create()
+    if request.method == "POST":
+        login = request.form['login']
+        password = request.form['password']
+        repeatPassword = request.form['repeatpassword']
+        if password != repeatPassword:
+            return render_template('reg.html', error="Пароли не совпадают", captcha=generatedCaptcha)
+        else:
+            c_hash = request.form.get('captcha-hash')
+            c_text = request.form.get('captcha-text')
+            if not SIMPLE_CAPTCHA.verify(c_text, c_hash):
+                return render_template('reg.html', error="Неверная капча", captcha=generatedCaptcha)
+            else:
+                password = generate_password_hash(password)
+                user = User(login=login, password=password)
+                porfolio = Porfolio(login=login)
+
+        try:
+            db.session.add(user)
+            db.session.add(porfolio)
+            db.session.commit()
+            
+            session.permanent = True
+            session['login'] = login
+            return redirect('/main')
+        except:
+            return render_template('reg.html', error="Данный пользователь уже существует", captcha=generatedCaptcha)
+    else:
+        return render_template('reg.html', captcha=generatedCaptcha)
+
+@app.route('/login', methods=['POST', 'GET'])
+def login():
+    if request.method == "POST":
+        login = request.form['login']
+        password = request.form['password']
+
+        user = User.query.filter_by(login=login).first()
+
+        if not user:
+            return render_template('login.html', error="Пользователя не существует")
+
+        if not check_password_hash(user.password, password):
+            return render_template('login.html', error="Неверный пароль")
+        else:
+            session.permanent = True
+            session['login'] = login
+            return redirect('/main')
+    else:
+        if 'login' in session:
+            return redirect('/main')
+
+        return render_template('login.html')
