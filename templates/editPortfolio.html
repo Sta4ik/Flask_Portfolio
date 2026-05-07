@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование портфолио{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+    <div class="nav-bar">
+        <div class="nav-links">
+            <a href="{{ url_for('mainPage') }}">Главная</a>
+            <a href="{{ url_for('portfolio', login=portfolio.login) }}">← Назад к портфолио</a>
+        </div>
+    </div>
+    
+    <div>
+        <h2>Редактирование портфолио</h2>
+        <form method="POST">
+            <div>
+                <label for="name">Имя/Название:</label>
+                <input type="text" id="name" name="name" value="{{ portfolio.name or '' }}" 
+                       placeholder="Введите ваше имя или название">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Описание:</label>
+                <textarea id="description" name="description" rows="5" 
+                          placeholder="Расскажите о себе...">{{ portfolio.description or '' }}</textarea>
+            </div>
+            
+            <div class="form-buttons">
+                <button type="submit">Сохранить изменения</button>
+                <a href="{{ url_for('portfolio', login=portfolio.login) }}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

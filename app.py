@@ -1,8 +1,9 @@
-from flask import Flask, render_template, url_for, request, redirect, session
+from flask import Flask, render_template, url_for, request, redirect, session, abort
 from flask_sqlalchemy import SQLAlchemy
 from datetime import timedelta
 import credits as cr
-from models import User, Log, Porfolio, db
+from models import User, Log, Portfolio, db
+from flask_simple_captcha import CAPTCHA
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f"{cr.accountDB}"
@@ -12,12 +13,61 @@ app.config['SQLALCHEMY_BINDS'] = {
 }
 app.secret_key = f"{cr.secret_key}"
 app.permanent_session_lifetime = timedelta(minutes=3)
+SIMPLE_CAPTCHA = CAPTCHA(config=cr.CONFIG_CAPTCHA)
+app = SIMPLE_CAPTCHA.init_app(app)
 
 db.init_app(app)
+
+@app.route('/main')
+def mainPage():
+    if 'login' not in session:
+        abort(403)
+
+    allPortfolio = Portfolio.query.all()
+
+    return render_template('main.html', allPortfolio=allPortfolio)
+
+@app.route('/portfolio/<login>')
+def portfolio(login):
+    if 'login' not in session:
+        abort(403)
+    
+    portfolio = Portfolio.query.filter_by(login=login).first()
+    
+    return render_template('portfolio.html', portfolio=portfolio)
+
+@app.route('/portfolio/<login>/edit', methods=['GET', 'POST'])
+def editPortfolio(login):
+    if 'login' not in session:
+        abort(403)
+    
+    if session['login'] != login:
+        abort(403)
+    
+    portfolio = Portfolio.query.filter_by(login=login).first()
+    
+    if request.method == 'POST':
+        portfolio.name = request.form['name']
+        portfolio.description = request.form['description']
+        
+        db.session.commit()
+        return redirect(f'/portfolio/{login}')
+    
+    return render_template('editPortfolio.html', portfolio=portfolio)
+    
+@app.errorhandler(403)
+def forbidden(err):
+    return render_template('403.html')
+
+@app.errorhandler(404)
+def notFound(err):
+    return render_template('404.html')
+
+from auth import initAuthMethods
+initAuthMethods(app, SIMPLE_CAPTCHA)
 
 with app.app_context():
     db.create_all()
 
 if __name__ == '__main__':
     app.run(debug=True, ssl_context='adhoc')
-    db.create_all()
