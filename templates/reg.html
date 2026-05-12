@@ -1,26 +1,31 @@
 {% extends 'base.html' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Регистрация{% endblock %}
 
 {% block content %}
-    <div>
-        <h1>Регистрация</h1>
-    </div>
-    {% if error %}
-        <p style="color: red">{{ error }}</p>
-    {% endif %}
-    <div>
-        <form action="{{ url_for('login') }}" method="get">
-            <button type="submit">Вход</button>
+<div class="container">
+    <div class="form-card">
+        <h2>Регистрация</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}" method="get" class="alt-form">
+            <button type="submit" class="secondary-btn">Вход</button>
         </form>
-    </div>
-    <div>
-        <form method="post">
-            <input type="text" name="login" placeholder="Логин">
-            <input type="password" name="password" placeholder="Пароль">
-            <input type="password" name="repeatpassword" placeholder="Повтор пароля">
+
+        <form method="post" class="main-form">
+            <input type="text" name="login" placeholder="Логин" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+            <input type="password" name="repeatpassword" placeholder="Повтор пароля" required>
+
+            <div class="captcha-block">
                 {{ captcha_html(captcha)|safe }}
-            <button type="submit">Зарегистрироваться</button>
+            </div>
+
+            <button type="submit" class="primary-btn">Зарегистрироваться</button>
         </form>
     </div>
+</div>
 {% endblock %}

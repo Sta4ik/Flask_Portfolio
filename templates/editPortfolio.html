@@ -3,34 +3,47 @@
 {% block title %}Редактирование портфолио{% endblock %}
 
 {% block content %}
-<div class="edit-container">
-    <div class="nav-bar">
-        <div class="nav-links">
-            <a href="{{ url_for('mainPage') }}">Главная</a>
-            <a href="{{ url_for('portfolio', login=portfolio.login) }}">← Назад к портфолио</a>
+<div class="container">
+    <div class="edit-container">
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="{{ url_for('mainPage') }}" class="nav-link">Главная</a>
+                <a href="{{ url_for('portfolio', login=portfolio.login) }}" class="nav-link">Назад к портфолио</a>
+            </div>
         </div>
-    </div>
-    
-    <div>
-        <h2>Редактирование портфолио</h2>
-        <form method="POST">
-            <div>
-                <label for="name">Имя/Название:</label>
-                <input type="text" id="name" name="name" value="{{ portfolio.name or '' }}" 
-                       placeholder="Введите ваше имя или название">
-            </div>
-            
-            <div class="form-group">
-                <label for="description">Описание:</label>
-                <textarea id="description" name="description" rows="5" 
-                          placeholder="Расскажите о себе...">{{ portfolio.description or '' }}</textarea>
-            </div>
-            
-            <div class="form-buttons">
-                <button type="submit">Сохранить изменения</button>
-                <a href="{{ url_for('portfolio', login=portfolio.login) }}">Отмена</a>
-            </div>
-        </form>
+
+        <div class="edit-card">
+            <h2>Редактирование портфолио</h2>
+
+            <form method="POST" class="edit-form">
+
+                <div class="form-group">
+                    <label for="name">Имя/Название:</label>
+                    <input type="text" id="name" name="name"
+                        value="{{ portfolio.name or '' }}"
+                        placeholder="Введите ваше имя или название">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="5"
+                            placeholder="Расскажите о себе...">{{ portfolio.description or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="project">Проекты:</label>
+                    <input type="text" id="name" name="project"
+                        value="{{ portfolio.project or '' }}"
+                        placeholder="Проекты">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="primary-btn">Сохранить изменения</button>
+                    <a href="{{ url_for('portfolio', login=portfolio.login) }}" class="secondary-btn cancel-btn">Отмена</a>
+                </div>
+
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}

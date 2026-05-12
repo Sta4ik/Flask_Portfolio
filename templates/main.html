@@ -1,14 +1,25 @@
 {% extends 'base.html' %}
 
-{% block title %}Main{% endblock %}
+{% block title %}Главная{% endblock %}
 
 {% block content %}
-    {% for portfolio in allPortfolio %}
-        <a href="{{ url_for('portfolio', login=portfolio.login) }}" style="text-decoration: none; color: inherit;">
-            <div class="portfolioContainer">
-                <h2>{{ portfolio.login }}</h2>
+<div class="main-container">
+    <div class="portfolio-list">
+        {% for portfolio in allPortfolio %}
+        <a href="{{ url_for('portfolio', login=portfolio.login) }}" class="portfolio-link">
+            <div class="portfolio-card">
+
+                {% if portfolio.name %}
+                    <h2>{{ portfolio.name }}</h2>
+                {% else %}
+                    <h2>{{ portfolio.login }}</h2>
+                {% endif %}
+
                 <p>{{ portfolio.description }}</p>
+                <p><strong>Проекты:</strong> {{ portfolio.project }}</p>
             </div>
         </a>
-    {% endfor %}
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

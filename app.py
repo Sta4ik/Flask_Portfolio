@@ -2,7 +2,7 @@ from flask import Flask, render_template, url_for, request, redirect, session, a
 from flask_sqlalchemy import SQLAlchemy
 from datetime import timedelta
 import credits as cr
-from models import User, Log, Portfolio, db
+from models import Portfolio, db
 from flask_simple_captcha import CAPTCHA
 from logs import writeLog
 
@@ -52,18 +52,28 @@ def editPortfolio(login):
     if request.method == 'POST':
         portfolio.name = request.form['name']
         portfolio.description = request.form['description']
+        portfolio.project = request.form['project']
         
         db.session.commit()
         return redirect(f'/portfolio/{login}')
     
+    writeLog(session['login'], f"Редактирование портфолио")
     return render_template('editPortfolio.html', portfolio=portfolio)
     
 @app.errorhandler(403)
 def forbidden(err):
+    if 'login' in session:
+        writeLog(session['login'], "403")
+    else:
+        writeLog("None", "403")
     return render_template('403.html')
 
 @app.errorhandler(404)
 def notFound(err):
+    if 'login' in session:
+        writeLog(session['login'], "404")
+    else:
+        writeLog("None", "404")
     return render_template('404.html')
 
 from auth import initAuthMethods

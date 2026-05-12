@@ -1,24 +1,26 @@
 {% extends 'base.html' %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Вход{% endblock %}
 
 {% block content %}
-    <div>
-        <h1>Вход</h1>
-    </div>
-    {% if error %}
-        <p style="color: red">{{ error }}</p>
-    {% endif %}
-    <div>
-        <form action="{{ url_for('reg') }}" method="get">
-            <button type="submit">Регистрация</button>
+<div class="container">
+    <div class="form-card">
+        <h2>Вход</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('reg') }}" method="get" class="alt-form">
+            <button type="submit" class="secondary-btn">Регистрация</button>
+        </form>
+
+        <form method="post" class="main-form">
+            <input type="text" name="login" placeholder="Логин" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+
+            <button type="submit" class="primary-btn">Войти</button>
         </form>
     </div>
-    <div>
-        <form method="post">
-            <input type="text" name="login" placeholder="Логин">
-            <input type="password" name="password" placeholder="Пароль">
-            <button type="submit">Войти</button>
-        </form>
-    </div>
+</div>
 {% endblock %}

@@ -3,31 +3,42 @@
 {% block title %}Портфолио {{ portfolio.login }}{% endblock %}
 
 {% block content %}
-<div class="portfolio-container">
-    <div class="nav-bar">
-        <div class="nav-links">
-            <a href="{{ url_for('mainPage') }}">Главная</a>
-             {% if session.login == portfolio.login %}
-                <a href="{{ url_for('editPortfolio', login=portfolio.login) }}" class="edit-btn">
-                    Редактировать портфолио
-                </a>
+<div class="container">
+    <div class="portfolio-page">
+
+        <div class="nav-bar">
+            <div class="nav-links">
+                {% if session.login == portfolio.login %}
+                    <a href="{{ url_for('editPortfolio', login=portfolio.login) }}" class="edit-btn">
+                        Редактировать портфолио
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2>Информация о пользователе</h2>
+
+            <p><strong>Логин:</strong> {{ portfolio.login }}</p>
+
+            {% if portfolio.name %}
+                <p><strong>Имя/Название:</strong> {{ portfolio.name }}</p>
+            {% endif %}
+
+            {% if portfolio.description %}
+                <p><strong>Описание:</strong> {{ portfolio.description }}</p>
+            {% else %}
+                <p><em>Пользователь пока не добавил описание</em></p>
+            {% endif %}
+
+            {% if portfolio.project %}
+                <p><strong>Проекты:</strong> {{ portfolio.project }}</p>
+            {% else %}
+                <p><em>Нет проектов</em></p>
             {% endif %}
         </div>
+
+        <a href="{{ url_for('mainPage') }}" class="back-link">← Вернуться на главную</a>
     </div>
-    <div class="profile-card">
-        <h2>Информация о пользователе</h2>
-        <p><strong>Логин:</strong> {{ portfolio.login }}</p>
-        
-        {% if portfolio.name %}
-        <p><strong>Имя/Название:</strong> {{ portfolio.name }}</p>
-        {% endif %}
-        
-        {% if portfolio.description %}
-        <p><strong>Описание:</strong> {{ portfolio.description }}</p>
-        {% else %}
-        <p><em>Пользователь пока не добавил описание</em></p>
-        {% endif %}
-    </div>
-    <a href="{{ url_for('mainPage') }}">← Вернуться на главную</a>
 </div>
 {% endblock %}
