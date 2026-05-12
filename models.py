@@ -7,6 +7,7 @@ class Log(db.Model):
     __bind_key__ = 'log'
     id = db.Column(db.Integer, primary_key=True)
     login = db.Column(db.String(20))
+    action = db.Column(db.Text)
     date = db.Column(db.Date, default=datetime.now().date)
     time = db.Column(db.DateTime, default=datetime.now)
 

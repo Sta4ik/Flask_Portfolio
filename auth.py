@@ -1,6 +1,7 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, render_template, url_for, request, redirect, session
 from models import User, Log, Portfolio, db
+from logs import writeLog
 
 def initAuthMethods(app, SIMPLE_CAPTCHA):
     @app.route('/reg', methods=['POST', 'GET'])
@@ -45,13 +46,16 @@ def initAuthMethods(app, SIMPLE_CAPTCHA):
             user = User.query.filter_by(login=login).first()
 
             if not user:
+                writeLog(login, f"Ошибка входа. Пользователя не существует")
                 return render_template('login.html', error="Пользователя не существует")
 
             if not check_password_hash(user.password, password):
+                writeLog(login, f"Ошибка входа. Неверный пароль")
                 return render_template('login.html', error="Неверный пароль")
             else:
                 session.permanent = True
                 session['login'] = login
+                writeLog(login, "Успешный вход")
                 return redirect('/main')
         else:
             if 'login' in session:

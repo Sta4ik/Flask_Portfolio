@@ -4,6 +4,7 @@ from datetime import timedelta
 import credits as cr
 from models import User, Log, Portfolio, db
 from flask_simple_captcha import CAPTCHA
+from logs import writeLog
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f"{cr.accountDB}"
@@ -24,7 +25,8 @@ def mainPage():
         abort(403)
 
     allPortfolio = Portfolio.query.all()
-
+    
+    writeLog(session['login'], "Просмотр main")
     return render_template('main.html', allPortfolio=allPortfolio)
 
 @app.route('/portfolio/<login>')
@@ -34,6 +36,7 @@ def portfolio(login):
     
     portfolio = Portfolio.query.filter_by(login=login).first()
     
+    writeLog(session['login'], f"Просмотр портфолио {login}")
     return render_template('portfolio.html', portfolio=portfolio)
 
 @app.route('/portfolio/<login>/edit', methods=['GET', 'POST'])
